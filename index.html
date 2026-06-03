@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAsist - Control de Estudiantes y Asistencia QR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo"><i class="fa-solid fa-graduation-cap"></i> EduAsist</a>
+            <div class="nav-menu" id="navMenu">
+                <button class="nav-link active" data-target="mod-dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+                <button class="nav-link" data-target="mod-estudiantes"><i class="fa-solid fa-user-graduate"></i> Estudiantes</button>
+                <button class="nav-link" data-target="mod-asistencias"><i class="fa-solid fa-calendar-check"></i> Asistencias</button>
+                <button class="nav-link" data-target="mod-config"><i class="fa-solid fa-gear"></i> Respaldo</button>
+                <button id="theme-toggle" class="btn-theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+            <button class="nav-toggle" id="navToggle"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <main class="main-container">
+
+        <section id="mod-dashboard" class="app-section active">
+            <div class="section-header">
+                <h2>Dashboard Informativo</h2>
+                <p id="current-date-txt"></p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3 id="stat-total-estudiantes">0</h3>
+                        <p>Total Estudiantes</p>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info">
+                        <h3 id="stat-presentes">0</h3>
+                        <p>Presentes Hoy</p>
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div class="stat-info">
+                        <h3 id="stat-tardanzas">0</h3>
+                        <p>Tardanzas Hoy</p>
+                    </div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div class="stat-info">
+                        <h3 id="stat-faltas">0</h3>
+                        <p>Faltas Hoy</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-actions">
+                <div class="card-action">
+                    <h3>Acceso Rápido de Asistencia</h3>
+                    <p>Inicie la cámara de manera directa para registrar la entrada o salida de los alumnos mediante código QR.</p>
+                    <button class="btn btn-primary btn-large" onclick="document.querySelector('[data-target=\'mod-asistencias\']').click(); openQRScanner();">
+                        <i class="fa-solid fa-qrcode"></i> Abrir Escáner QR
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="mod-estudiantes" class="app-section">
+            <div class="section-header-actions">
+                <div>
+                    <h2>Gestión de Estudiantes</h2>
+                    <p>Administra, edita y registra nuevos alumnos en el sistema.</p>
+                </div>
+                <button class="btn btn-success" id="btn-nuevo-estudiante">
+                    <i class="fa-solid fa-user-plus"></i> Nuevo Estudiante
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-estudiante" placeholder="Buscar por DNI, Nombre, Apellido o Curso...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="responsive-table" id="tabla-estudiantes">
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Estudiante</th>
+                            <th>Grado / Sección</th>
+                            <th>Contacto</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="mod-asistencias" class="app-section">
+            <div class="section-header">
+                <h2>Control de Asistencias</h2>
+                <p>Realiza el escaneo QR o gestiona el historial de registros diarios.</p>
+            </div>
+
+            <div class="asistencia-layout">
+                <div class="scanner-card">
+                    <h3><i class="fa-solid fa-camera"></i> Escáner de Código QR</h3>
+                    <p>Coloque el código QR del DNI frente a la cámara.</p>
+                    
+                    <div class="scanner-control">
+                        <label for="asistencia-status-select">Estado por Defecto al Escanear:</label>
+                        <select id="asistencia-status-select" class="form-control">
+                            <option value="Presente">Presente</option>
+                            <option value="Tardanza">Tardanza</option>
+                            <option value="Falta">Falta</option>
+                        </select>
+                    </div>
+
+                    <div id="qr-reader-container">
+                        <div id="qr-reader"></div>
+                    </div>
+
+                    <div class="scanner-buttons">
+                        <button class="btn btn-primary" id="btn-start-scanner"><i class="fa-solid fa-play"></i> Encender Cámara</button>
+                        <button class="btn btn-danger" id="btn-stop-scanner" disabled><i class="fa-solid fa-stop"></i> Apagar</button>
+                    </div>
+                </div>
+
+                <div class="history-card">
+                    <h3>Historial de Asistencias</h3>
+                    <div class="filters-inline">
+                        <input type="date" id="filter-asistencia-fecha" class="form-control">
+                        <input type="text" id="filter-asistencia-buscar" placeholder="Buscar por DNI o Nombre..." class="form-control">
+                        <button class="btn btn-secondary" id="btn-exportar-asistencias" title="Exportar Reporte"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                    </div>
+
+                    <div class="table-container small-table">
+                        <table class="responsive-table" id="tabla-asistencias">
+                            <thead>
+                                <tr>
+                                    <th>Fecha/Hora</th>
+                                    <th>DNI</th>
+                                    <th>Estudiante</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mod-config" class="app-section">
+            <div class="section-header">
+                <h2>Copia de Seguridad y Respaldos</h2>
+                <p>Exporta o importa toda la base de datos local en formato JSON.</p>
+            </div>
+
+            <div class="config-grid">
+                <div class="backup-card">
+                    <div class="icon-box blue"><i class="fa-solid fa-file-arrow-up"></i></div>
+                    <h3>Exportar Datos</h3>
+                    <p>Descarga un archivo cifrado en JSON conteniendo toda la lista de estudiantes y sus registros históricos de asistencia acumulados.</p>
+                    <button class="btn btn-primary btn-full" id="btn-export-backup"><i class="fa-solid fa-download"></i> Descargar Respaldo</button>
+                </div>
+
+                <div class="backup-card">
+                    <div class="icon-box green"><i class="fa-solid fa-file-arrow-down"></i></div>
+                    <h3>Importar Datos</h3>
+                    <p>Sube un archivo de respaldo generado previamente por este sistema para sobreescribir o restaurar la información actual de LocalStorage.</p>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="file-import-backup" accept=".json">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="script.js"></script>
+</body>
+</html>
